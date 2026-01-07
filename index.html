@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drap</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <div id="appRoot" class="app" data-theme="light">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar__left">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M7 7h10M7 12h6M7 17h10"></path>
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <div class="brand__title">Drap</div>
+            <div class="brand__subtitle">v1.2 — Diagram + Graph</div>
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Drap toolbar">
+          <button class="btn" id="btnNew" title="New (Ctrl+N)">
+            <span class="btn__icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+            </span>
+            New
+          </button>
+
+          <button class="btn" id="btnImport" title="Import DGSL (Ctrl+O)">
+            <span class="btn__icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"></path><path d="M4 21h16"></path></svg>
+            </span>
+            Import
+          </button>
+
+          <button class="btn" id="btnExport" title="Export DGSL code (Ctrl+S)">
+            <span class="btn__icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 21V9M16 13l-4-4-4 4"></path><path d="M4 3h16"></path></svg>
+            </span>
+            Code
+          </button>
+
+          <!-- NEW: SVG + PNG export -->
+          <button class="btn" id="btnExportSVG" title="Export as SVG">
+            <span class="btn__icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M8 16l2-6 2 4 2-2 2 4"></path></svg>
+            </span>
+            SVG
+          </button>
+
+          <button class="btn" id="btnExportPNG" title="Export as PNG">
+            <span class="btn__icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M8 14l2-2 2 2 4-4 2 2"></path></svg>
+            </span>
+            PNG
+          </button>
+
+          <span class="toolbar__sep" aria-hidden="true"></span>
+
+          <button class="btn btn--ghost" id="btnUndo" title="Undo (Ctrl+Z)">
+            <span class="btn__icon"><svg class="icon" viewBox="0 0 24 24"><path d="M9 14l-4-4 4-4"></path><path d="M20 20a8 8 0 0 0-8-8H5"></path></svg></span>
+            Undo
+          </button>
+
+          <button class="btn btn--ghost" id="btnRedo" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">
+            <span class="btn__icon"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l4 4-4 4"></path><path d="M4 20a8 8 0 0 1 8-8h7"></path></svg></span>
+            Redo
+          </button>
+
+          <span class="toolbar__sep" aria-hidden="true"></span>
+
+          <div class="toolgroup" aria-label="Tools">
+            <button class="btn btn--seg is-active" id="toolSelect" title="Select (V)">Select</button>
+            <button class="btn btn--seg" id="toolConnect" title="Connect (C)">Connect</button>
+            <button class="btn btn--seg" id="toolPan" title="Pan (hold Middle / Ctrl+Drag)">Pan</button>
+          </div>
+
+          <button class="btn btn--ghost" id="btnGrid" aria-pressed="true" title="Toggle grid (G)">Grid</button>
+          <button class="btn btn--ghost" id="btnSnap" aria-pressed="true" title="Toggle snap">Snap</button>
+
+          <button class="btn btn--ghost" id="btnAutoLayout" title="Auto-layout (Flow)">Auto</button>
+
+          <span class="toolbar__sep" aria-hidden="true"></span>
+
+          <button class="btn btn--ghost" id="btnFit" title="Fit (F)">Fit</button>
+          <button class="btn btn--ghost" id="btnZoomOut" title="Zoom out (-)">−</button>
+          <button class="btn btn--ghost" id="btnZoomIn" title="Zoom in (+)">+</button>
+
+          <button class="btn btn--ghost" id="btnShareLink" title="Copy share link (DGSL in URL hash)">Share</button>
+        </div>
+      </div>
+
+      <div class="topbar__right">
+        <div class="status" title="Status">
+          <span class="status__dot"></span>
+          <span id="statusText" class="status__text">Ready</span>
+        </div>
+
+        <button class="iconBtn" id="btnToggleLeft" title="Toggle left panel (Alt+[)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 6H5v12h4"></path><path d="M5 12h14"></path><path d="M15 8l4 4-4 4"></path></svg>
+        </button>
+
+        <button class="iconBtn" id="btnToggleRight" title="Toggle right panel (Alt+])">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M15 6h4v12h-4"></path><path d="M19 12H5"></path><path d="M9 8l-4 4 4 4"></path></svg>
+        </button>
+
+        <button class="iconBtn" id="btnTheme" title="Toggle theme">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a7 7 0 1 0 7 7A9 9 0 0 1 12 3z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Left -->
+      <aside class="sidebar sidebar--left">
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">Palette</div>
+            <div class="panel__hint">Drag onto canvas</div>
+          </div>
+
+          <div id="palette" class="palette">
+            <div class="tile" draggable="true" data-node-type="start">
+              <div class="tile__swatch tile__swatch--start"></div>
+              <div class="tile__label">Start</div>
+              <div class="tile__meta">Entry node</div>
+            </div>
+
+            <div class="tile" draggable="true" data-node-type="state">
+              <div class="tile__swatch tile__swatch--state"></div>
+              <div class="tile__label">State</div>
+              <div class="tile__meta">Default state</div>
+            </div>
+
+            <div class="tile" draggable="true" data-node-type="process">
+              <div class="tile__swatch tile__swatch--process"></div>
+              <div class="tile__label">Process</div>
+              <div class="tile__meta">Flow step</div>
+            </div>
+
+            <div class="tile" draggable="true" data-node-type="decision">
+              <div class="tile__swatch tile__swatch--decision"></div>
+              <div class="tile__label">Decision</div>
+              <div class="tile__meta">Branching</div>
+            </div>
+
+            <div class="tile" draggable="true" data-node-type="note">
+              <div class="tile__swatch tile__swatch--note"></div>
+              <div class="tile__label">Note</div>
+              <div class="tile__meta">Annotation</div>
+            </div>
+
+            <div class="tile" draggable="true" data-node-type="end">
+              <div class="tile__swatch tile__swatch--end"></div>
+              <div class="tile__label">End</div>
+              <div class="tile__meta">Terminal</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">Layers</div>
+            <div class="panel__hint">Renderer toggles</div>
+          </div>
+          <div class="layers">
+            <label class="check"><input id="chkShowPorts" type="checkbox" checked> Show ports</label>
+            <label class="check"><input id="chkShowLabels" type="checkbox" checked> Show labels</label>
+            <label class="check"><input id="chkShowGridDots" type="checkbox" checked> Dots grid</label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center -->
+      <section class="canvasWrap">
+        <div class="canvasTop">
+          <div id="diagramTitle" class="breadcrumbs">Untitled Diagram</div>
+          <div class="canvasTop__right">
+            <span id="modePill" class="pill pill--muted">Select</span>
+            <span id="zoomPill" class="pill">100%</span>
+          </div>
+        </div>
+
+        <div id="canvasHost" class="canvasHost">
+          <svg id="svgCanvas" class="canvas" xmlns="http://www.w3.org/2000/svg" aria-label="Diagram canvas">
+            <defs id="svgDefs"></defs>
+
+            <!-- big rect used by grid fill -->
+            <rect id="gridRect" class="gridRect" x="-100000" y="-100000" width="200000" height="200000"></rect>
+
+            <g id="viewport" class="viewport">
+              <g id="edges" class="layer--edges"></g>
+              <g id="nodes" class="layer--nodes"></g>
+              <g id="overlays" class="layer--overlays"></g>
+            </g>
+          </svg>
+
+          <div class="hud">
+            <div><b>Tips:</b> Drag nodes, use <span class="kbd">C</span> to connect, <span class="kbd">V</span> to select, mouse wheel to zoom.</div>
+          </div>
+          <div id="rightResizer" class="resizer resizer--right" title="Resize inspector" aria-hidden="true" role="separator"></div>
+        </div>
+      </section> 
+
+      <!-- Right -->
+      <aside class="sidebar sidebar--right">
+        <section class="panel panel--sticky">
+          <div class="panel__head">
+            <div class="panel__title">Inspector</div>
+            <div class="panel__hint"><span id="selHint">Nothing selected</span></div>
+          </div>
+
+          <div class="props">
+            <div class="badgeRow">
+              <button id="btnDuplicate" class="badge" title="Duplicate (Ctrl+D)">Duplicate</button>
+              <button id="btnDelete" class="badge" title="Delete (Del)" style="border-color: rgba(239,68,68,.35);">Delete</button>
+            </div>
+
+            <hr class="sep" />
+
+            <form id="propsForm">
+              <div id="propsEmpty" class="props__empty">Select a node/edge to edit its properties.</div>
+            </form>
+          </div>
+
+          <div class="panel__foot panel__foot--muted">
+            <span>DGSL</span>
+            <span id="dgslStatus">Ready</span>
+          </div>
+
+          <div class="code">
+            <textarea id="dgslText" spellcheck="false"></textarea>
+            <div style="display:flex;gap:10px;margin-top:10px;">
+              <button class="btn" id="btnApplyCode" type="button">Apply</button>
+              <button class="btn btn--ghost" id="btnCopyCode" type="button">Copy</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Export/Import modal (for DGSL) -->
+    <dialog id="codeModal" class="modal">
+      <div class="modal__box">
+        <div class="modal__head">
+          <div id="codeModalTitle" class="modal__title">Export DGSL</div>
+          <button class="iconBtn" onclick="document.getElementById('codeModal').close('cancel')" title="Close">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div class="modal__body">
+          <textarea id="codeModalText" spellcheck="false"></textarea>
+          <div class="modal__help">
+            Tip: DGSL is shareable code. Use “Share” to copy a URL with DGSL in the hash.
+          </div>
+        </div>
+
+        <div class="modal__foot">
+          <button class="btn btn--ghost" onclick="document.getElementById('codeModal').close('cancel')">Cancel</button>
+          <button id="codeModalPrimary" class="btn" onclick="document.getElementById('codeModal').close('ok')">Copy</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+
+  <script>
+    // Optional: service worker (only works on https or localhost)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
